@@ -15,7 +15,8 @@ export interface ScoreEntry {
   score: number;
   mode: string;
   tag: string;
-  timestamp: any;
+  /** A Firestore server timestamp; nothing reads it yet. */
+  timestamp: unknown;
 }
 
 export function saveScore(db: Firestore, entry: Omit<ScoreEntry, 'timestamp'>) {

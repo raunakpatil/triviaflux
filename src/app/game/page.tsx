@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, Suspense, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, Globe, Film, Rocket, Laptop, Trophy, Zap, Activity, Clock, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Globe, Film, Rocket, Laptop, Trophy, Zap, Activity, Clock, Share2, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { GAME_LIBRARY, type Entity } from '@/lib/game-library';
@@ -19,7 +19,7 @@ const MODE_COLORS: Record<GameMode, string> = {
   daily: "#FFB800"
 };
 
-const CATEGORY_ICONS: Record<string, any> = {
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
   geography: Globe,
   entertainment: Film,
   science_cosmos: Rocket,
@@ -40,7 +40,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   tech_future: "#00B5B5"
 };
 
-function seededShuffle(array: any[], seed: string) {
+function seededShuffle<T>(array: T[], seed: string): T[] {
   const result = [...array];
   let s = 0;
   for (let i = 0; i < seed.length; i++) s = (s << 5) - s + seed.charCodeAt(i);
@@ -278,7 +278,7 @@ function GameContent() {
             </Link>
             <div className="flex flex-col">
               <h2 className="pixel-num text-xs sm:text-sm text-white flex items-center gap-2">
-                SET_SOURCE <span className="opacity-40">//</span> <span className="text-glow-white" style={{ color: MODE_COLORS[selectedMode] }}>{selectedMode.toUpperCase()}</span>
+                SET_SOURCE <span className="opacity-40">{"//"}</span> <span className="text-glow-white" style={{ color: MODE_COLORS[selectedMode] }}>{selectedMode.toUpperCase()}</span>
               </h2>
               <p className="hud-label text-[8px] opacity-40">LOCAL_KNOWLEDGE_STREAM_ACTIVE</p>
             </div>
@@ -433,7 +433,7 @@ function GameContent() {
             <div className="text-3xl sm:text-4xl mb-3 sm:mb-4 transform group-hover:scale-125 transition-transform duration-300 select-none">{entities[currentIdx]?.emoji}</div>
             <span className="hud-label text-[7px] opacity-40 mb-2 sm:mb-3">FIXED_POINT</span>
             <h3 className="pixel-num text-[11px] sm:text-sm text-white uppercase leading-tight mb-2 text-glow-white line-clamp-2">{entities[currentIdx]?.name}</h3>
-            <p className="hud-label text-[7px] text-white/40 mb-3 sm:mb-4">{entities[currentIdx]?.type.toUpperCase()} // {entities[currentIdx]?.unit.toUpperCase()}</p>
+            <p className="hud-label text-[7px] text-white/40 mb-3 sm:mb-4">{entities[currentIdx]?.type.toUpperCase()} {"//"} {entities[currentIdx]?.unit.toUpperCase()}</p>
             <div className="pixel-num text-xl sm:text-2xl text-[#00E5A0] text-glow-teal break-all">
               {entities[currentIdx]?.value.toLocaleString()}
             </div>
@@ -487,7 +487,7 @@ function GameContent() {
                    {entities[nextIdx]?.value.toLocaleString()}
                  </div>
                  <p className="hud-label text-[7px] normal-case text-white/40 italic text-center max-w-[200px] leading-relaxed line-clamp-2">
-                   "{entities[nextIdx]?.fact}"
+                   &ldquo;{entities[nextIdx]?.fact}&rdquo;
                  </p>
               </div>
             )}
