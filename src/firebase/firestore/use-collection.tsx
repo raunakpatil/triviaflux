@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, type DependencyList } from 'react';
 import {
   Query,
   onSnapshot,
@@ -33,7 +33,8 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
       },
       async (err) => {
         const permissionError = new FirestorePermissionError({
-          path: (query as any)._query?.path?.toString() || 'unknown',
+          // _query is Firestore's internal field; it holds the collection path for the error message.
+          path: (query as unknown as { _query?: { path?: { toString(): string } } })._query?.path?.toString() || 'unknown',
           operation: 'list',
         } satisfies SecurityRuleContext);
         
@@ -49,6 +50,6 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
   return { data, loading, error };
 }
 
-export function useMemoFirebase<T>(factory: () => T, deps: any[]): T {
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
   return useMemo(factory, deps);
 }

@@ -23,15 +23,22 @@ const GenerateFunFactOutputSchema = z.object({
 });
 export type GenerateFunFactOutput = z.infer<typeof GenerateFunFactOutputSchema>;
 
+/** The prompt for one comparison, with the real names, values and units filled in. */
+export function buildFunFactPrompt(input: GenerateFunFactInput): string {
+  const side = (name: string, value: string, unit?: string) =>
+    `${name} (${value}${unit ? ` ${unit}` : ''})`;
+  return `Compare: ${side(input.entity1Name, input.entity1Value, input.entity1Unit)} vs ` +
+    `${side(input.entity2Name, input.entity2Value, input.entity2Unit)}. One fact sentence.`;
+}
+
 export async function generateFunFact(input: GenerateFunFactInput): Promise<GenerateFunFactOutput> {
-  // Minimal tokens
-  const promptText = `Compare: {{entity1Name}} ({{entity1Value}} {{entity1Unit}}) vs {{entity2Name}} ({{entity2Value}} {{entity2Unit}}). One fact sentence.`;
+  // ai.generate() doesn't fill {{placeholders}}, so the values go into the text itself.
+  const prompt = buildFunFactPrompt(GenerateFunFactInputSchema.parse(input));
 
   try {
     const {output} = await ai.generate({
       model: 'googleai/gemma-2-9b-it',
-      prompt: promptText,
-      input,
+      prompt,
       output: {schema: GenerateFunFactOutputSchema},
     });
     return output!;
@@ -39,8 +46,7 @@ export async function generateFunFact(input: GenerateFunFactInput): Promise<Gene
     // Fallback to stable Gemini 1.5 Flash if Gemma/Gemini 2.0 is busy
     const {output} = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
-      prompt: promptText,
-      input,
+      prompt,
       output: {schema: GenerateFunFactOutputSchema},
     });
     return output!;

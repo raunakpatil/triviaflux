@@ -27,19 +27,23 @@ const GenerateGameDataOutputSchema = z.object({
 });
 export type GenerateGameDataOutput = z.infer<typeof GenerateGameDataOutputSchema>;
 
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err ?? '');
+}
+
 /**
  * Enhanced retry logic that handles both primary and fallback model exhaustion.
  */
 async function withRetry<T>(fn: () => Promise<T>, fallbackFn: () => Promise<T>, maxRetries = 3): Promise<T> {
-  let lastError: any;
+  let lastError: unknown;
   
   // Try primary (Gemma)
   for (let i = 0; i < maxRetries; i++) {
     try {
       return await fn();
-    } catch (err: any) {
+    } catch (err) {
       lastError = err;
-      const msg = err.message || '';
+      const msg = errorMessage(err);
       const isQuota = msg.includes('429') || msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED');
       if (isQuota) break; // Move to fallback immediately on quota hit
       await new Promise(r => setTimeout(r, 1000 * (i + 1)));
@@ -50,9 +54,9 @@ async function withRetry<T>(fn: () => Promise<T>, fallbackFn: () => Promise<T>, 
   for (let i = 0; i < maxRetries; i++) {
     try {
       return await fallbackFn();
-    } catch (err: any) {
+    } catch (err) {
       lastError = err;
-      const msg = err.message || '';
+      const msg = errorMessage(err);
       const isQuota = msg.includes('429') || msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED');
       if (!isQuota) throw err; // Fatal error, not just quota
       // Quota hit on fallback, wait longer (2s, 4s...)
@@ -63,15 +67,21 @@ async function withRetry<T>(fn: () => Promise<T>, fallbackFn: () => Promise<T>, 
   throw lastError;
 }
 
+/** The deck prompt, with the real topic, count and difficulty filled in. Ultra-concise to save tokens. */
+export function buildGameDataPrompt(input: GenerateGameDataInput): string {
+  return `Facts for "${input.topic}". Count: ${input.count}. Diff: ${input.difficulty} ` +
+    `(casual=famous, expert=niche). JSON only: name, value, unit, type, imageHint(2 words). Same units.`;
+}
+
 export async function generateGameData(input: GenerateGameDataInput): Promise<GenerateGameDataOutput> {
-  // Ultra-concise prompt to save tokens
-  const promptText = `Facts for "{{topic}}". Count: {{count}}. Diff: {{difficulty}} (casual=famous, expert=niche). JSON only: name, value, unit, type, imageHint(2 words). Same units.`;
+  // ai.generate() doesn't fill {{placeholders}}, so the values go into the text itself.
+  // parse() also applies the schema defaults (10 items, casual) when they're left out.
+  const promptText = buildGameDataPrompt(GenerateGameDataInputSchema.parse(input));
 
   const runGemma = async () => {
     const {output} = await ai.generate({
       model: 'googleai/gemma-2-9b-it',
       prompt: promptText,
-      input,
       output: {schema: GenerateGameDataOutputSchema},
     });
     return output!;
@@ -81,10 +91,9 @@ export async function generateGameData(input: GenerateGameDataInput): Promise<Ge
     const {output} = await ai.generate({
       model: 'googleai/gemini-2.0-flash',
       prompt: promptText,
-      input,
       output: {schema: GenerateGameDataOutputSchema},
       config: {
-        // @ts-ignore - Search grounding for factual accuracy
+        // Search grounding for factual accuracy
         googleSearchRetrieval: {}
       }
     });

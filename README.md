@@ -6,6 +6,7 @@
 
 **An AI-powered Trivia Game built with Next.js, Firebase & Google Genkit**
 
+[![CI](https://github.com/raunakpatil/triviaflux/actions/workflows/ci.yml/badge.svg)](https://github.com/raunakpatil/triviaflux/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-11-orange?style=flat-square&logo=firebase)](https://firebase.google.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
@@ -105,7 +106,7 @@ The app will be running at `http://localhost:9002`.
 
 ### Environment Variables
 
-Create a `.env` file in the root with the following:
+`.env.example` lists every variable. Copy it to `.env` and fill it in. `.env` is git-ignored, so your keys stay on your machine; never commit it.
 
 ```env
 # Firebase
@@ -116,8 +117,9 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 
-# Google AI (Genkit)
-GOOGLE_GENAI_API_KEY=
+# Google AI (Genkit). Server-side only: never prefix it with NEXT_PUBLIC_.
+# GOOGLE_API_KEY or GOOGLE_GENAI_API_KEY also work.
+GEMINI_API_KEY=
 ```
 
 ### Available Scripts
@@ -128,6 +130,7 @@ npm run build        # Production build
 npm run start        # Start production server
 npm run lint         # Run ESLint
 npm run typecheck    # TypeScript type checking
+npm test             # Unit tests (Vitest); no keys or network needed
 
 # Genkit AI flows
 npm run genkit:dev   # Start Genkit dev UI

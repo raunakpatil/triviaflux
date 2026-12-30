@@ -1,0 +1,22 @@
+# Secrets: never commit real keys. Copy .env.example to .env and fill it in.
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts.bak
+
+# Genkit
+.genkit/
+
+# Logs and OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
